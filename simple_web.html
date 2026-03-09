@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Grievance System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; }
+        .navbar { background: #2563eb; color: white; padding: 1rem 2rem; }
+        .container { max-width: 800px; margin: 2rem auto; padding: 2rem; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1 { color: #1f2937; margin-bottom: 1rem; }
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        input, select, textarea { width: 100%; padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 4px; }
+        button { background: #2563eb; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #1e40af; }
+        .success { background: #10b981; color: white; padding: 1rem; border-radius: 4px; margin-bottom: 1rem; }
+        .tracking-id { font-size: 1.5rem; font-weight: bold; color: #2563eb; margin: 1rem 0; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>Public Grievance System</h2>
+    </div>
+    
+    <div class="container" id="complaint-form">
+        <h1>File a Public Grievance</h1>
+        <p style="color: #6b7280; margin-bottom: 2rem;">Report issues affecting your community</p>
+        
+        <form id="grievanceForm">
+            <div class="form-group">
+                <label>Mobile Number *</label>
+                <input type="tel" id="mobile" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Complaint Title *</label>
+                <input type="text" id="title" placeholder="Brief title of your complaint" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Description *</label>
+                <textarea id="description" rows="5" placeholder="Detailed description of the issue..." required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Department</label>
+                <select id="department">
+                    <option>Municipal Corporation</option>
+                    <option>Electricity Board</option>
+                    <option>Water Supply</option>
+                    <option>Police Department</option>
+                    <option>Health Department</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            
+            <button type="submit">Submit Complaint</button>
+        </form>
+        
+        <div id="result" style="display:none; margin-top: 2rem;" class="success">
+            <h3>Complaint Submitted Successfully!</h3>
+            <p>Your Tracking ID: <span id="trackingId" class="tracking-id"></span></p>
+            <p>Please save this ID to track your complaint.</p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('grievanceForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('mobile', document.getElementById('mobile').value);
+            formData.append('title', document.getElementById('title').value);
+            formData.append('description', document.getElementById('description').value);
+            formData.append('department', document.getElementById('department').value);
+            
+            try {
+                const response = await fetch('http://localhost:5129/api/complaint/submit', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('complaint-form').style.display = 'none';
+                    document.getElementById('trackingId').textContent = data.tracking_id;
+                    document.getElementById('result').style.display = 'block';
+                }
+            } catch (error) {
+                alert('Error submitting complaint. Make sure backend is running on port 5001');
+            }
+        });
+    </script>
+</body>
+</html>
